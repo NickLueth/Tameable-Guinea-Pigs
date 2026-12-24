@@ -1,10 +1,11 @@
 package net.nitwit.guinea_pigs.entity.client;
 
 import com.google.common.collect.Maps;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;
+import net.minecraft.client.render.entity.state.LivingEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.AnimationState;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.nitwit.guinea_pigs.GuineaPigs;
@@ -13,10 +14,11 @@ import net.nitwit.guinea_pigs.entity.custom.GuineaPigVariant;
 
 import java.util.Map;
 
-// Handles rendering of the Guinea Pig entity, including texture selection and model scaling
-public class GuineaPigRenderer extends MobEntityRenderer<GuineaPigEntity, GuineaPigModel<GuineaPigEntity>> {
+public class GuineaPigRenderer extends MobEntityRenderer<
+        GuineaPigEntity,
+        GuineaPigRenderer.GuineaPigRenderState,
+        GuineaPigModel> {
 
-    // Maps each GuineaPigVariant to its corresponding texture file
     private static final Map<GuineaPigVariant, Identifier> LOCATION_BY_VARIANT =
             Util.make(Maps.newEnumMap(GuineaPigVariant.class), map -> {
                 map.put(GuineaPigVariant.WHITE, Identifier.of(GuineaPigs.MOD_ID, "textures/entity/guinea_pig/white.png"));
@@ -31,26 +33,50 @@ public class GuineaPigRenderer extends MobEntityRenderer<GuineaPigEntity, Guinea
                 map.put(GuineaPigVariant.ACORN_SQUASH, Identifier.of(GuineaPigs.MOD_ID, "textures/entity/guinea_pig/acorn_squash.png"));
             });
 
-    // Constructor sets the model and shadow size for the guinea pig
     public GuineaPigRenderer(EntityRendererFactory.Context context) {
-        super(context, new GuineaPigModel<>(context.getPart(GuineaPigModel.GUINEA_PIG)), 0.2f);
+        super(
+                context,
+                new GuineaPigModel(context.getPart(GuineaPigModel.GUINEA_PIG)),
+                0.2F
+        );
     }
 
-    // Returns the texture based on the entity's variant
     @Override
-    public Identifier getTexture(GuineaPigEntity entity) {
-        return LOCATION_BY_VARIANT.get(entity.getVariant());
+    public GuineaPigRenderState createRenderState() {
+        return new GuineaPigRenderState();
     }
 
-    // Scales the guinea pig model based on age (baby vs adult)
     @Override
-    public void render(GuineaPigEntity livingEntity, float f, float g, MatrixStack matrixStack,
-                       VertexConsumerProvider vertexConsumerProvider, int i) {
-        if (livingEntity.isBaby()) {
-            matrixStack.scale(0.5f, 0.5f, 0.5f); // Half-size for baby guinea pigs
-        } else {
-            matrixStack.scale(1f, 1f, 1f); // Normal size for adults
+    public void updateRenderState(
+            GuineaPigEntity entity,
+            GuineaPigRenderState state,
+            float tickProgress
+    ) {
+        super.updateRenderState(entity, state, tickProgress);
+
+        state.variant = entity.getVariant();
+        state.idleAnimationState.copyFrom(entity.idleAnimationState);
+        state.sittingAnimationState.copyFrom(entity.sittingAnimationState);
+    }
+
+    @Override
+    public Identifier getTexture(GuineaPigRenderState state) {
+        return LOCATION_BY_VARIANT.getOrDefault(state.variant, LOCATION_BY_VARIANT.get(GuineaPigVariant.WHITE)
+        );
+    }
+
+    @Override
+    protected void scale(GuineaPigRenderState state, MatrixStack matrices) {
+        super.scale(state, matrices);
+
+        if (state.baby) {
+            matrices.scale(0.5F, 0.5F, 0.5F);
         }
-        super.render(livingEntity, f, g, matrixStack, vertexConsumerProvider, i);
+    }
+
+    public static class GuineaPigRenderState extends LivingEntityRenderState {
+        public GuineaPigVariant variant = GuineaPigVariant.WHITE;
+        public final AnimationState idleAnimationState = new AnimationState();
+        public final AnimationState sittingAnimationState = new AnimationState();
     }
 }
