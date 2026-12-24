@@ -277,8 +277,8 @@ public class GuineaPigModel extends EntityModel<GuineaPigModel.GuineaPigRenderSt
 
     // Applies head rotation based on yaw/pitch, clamped to prevent excessive movement
     private void setHeadAngles(float headYaw, float headPitch) {
-        headYaw = Mth.clamp(headYaw, -30.0F, 30.0F);
-        headPitch = Mth.clamp(headPitch, -25.0F, 45.0F);
+        headYaw = Math.clamp(headYaw, -30.0F, 30.0F);
+        headPitch = Math.clamp(headPitch, -25.0F, 45.0F);
 
         this.head.yRot = headYaw * 0.017453292F;
         this.head.xRot = headPitch * 0.017453292F;

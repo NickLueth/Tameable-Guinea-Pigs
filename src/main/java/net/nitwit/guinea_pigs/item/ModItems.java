@@ -27,7 +27,7 @@ public class ModItems {
             "guinea_pig_spawn_egg",
             new SpawnEggItem(new Item.Properties().setId(ResourceKey.create(
                     Registries.ITEM, Identifier.fromNamespaceAndPath(GuineaPigs.MOD_ID, "guinea_pig_spawn_egg")))
-                    .spawnEgg(ModEntities.GUINEA_PIG)));
+                    .spawns(ModEntities.GUINEA_PIG)));
 
     // Helper method to register an item in the game registry
     private static Item registerItem(String name, Item item) {
