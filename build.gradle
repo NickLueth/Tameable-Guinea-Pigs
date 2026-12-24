@@ -10,6 +10,10 @@ base {
 	archivesName = "${project.archives_base_name}-v${project.mod_version}-mc${project.minecraft_version}"
 }
 
+tasks.named("jar") {
+	archiveVersion = ""
+}
+
 repositories {
 	// Add repositories to retrieve artifacts from in here.
 	// You should only use this when depending on other mods because
